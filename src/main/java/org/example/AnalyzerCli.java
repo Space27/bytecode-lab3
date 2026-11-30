@@ -1,0 +1,112 @@
+package org.example;
+
+import io.github.kusoroadeolu.clique.Clique;
+import io.github.kusoroadeolu.clique.style.Ink;
+import org.example.util.PathValidatorUtils;
+import picocli.CommandLine;
+import picocli.CommandLine.Command;
+import picocli.CommandLine.ExitCode;
+import picocli.CommandLine.Option;
+import picocli.CommandLine.Parameters;
+
+import java.nio.file.Path;
+import java.util.concurrent.Callable;
+
+@Command(
+        name = "analyzer",
+        version = "analyzer 1.0.0",
+        description = "Анализирует байт-код внутри JAR-архива с помощью ASM или Class-File API.",
+        sortOptions = false
+)
+public class AnalyzerCli implements Callable<Integer> {
+
+    public enum ReaderApi {
+        asm, classfile
+    }
+
+    @Parameters(
+            index = "0",
+            paramLabel = "<file.jar>",
+            description = "Путь к анализируемому JAR-файлу"
+    )
+    private Path jarFile;
+
+    @Option(
+            names = {"-o", "--output"},
+            arity = "0..1",
+            fallbackValue = "",
+            paramLabel = "[<report.json>]",
+            description = "Сохранить отчет в JSON (если путь не указан: <jar-name>-report.json)"
+    )
+    private Path outputFile;
+
+    @Option(
+            names = {"-a", "--api"},
+            defaultValue = "asm",
+            description = "Анализатор байткода: ${COMPLETION-CANDIDATES} (по умолчанию: ${DEFAULT-VALUE})"
+    )
+    private ReaderApi api;
+
+    @Option(
+            names = {"-c", "--compare"},
+            description = "Прогнать все API для сравнения"
+    )
+    private boolean compare;
+
+    @Option(
+            names = {"-q", "--quiet"},
+            description = "Не печатать отчёт в консоль"
+    )
+    private boolean quiet;
+
+    @Option(names = {"-h", "--help"}, usageHelp = true, description = "Показать эту справку и выйти")
+    boolean helpRequested;
+
+    @Option(names = {"-V", "--version"}, versionHelp = true, description = "Показать версию программы и выйти")
+    boolean versionRequested;
+
+    @Override
+    public Integer call() {
+        Ink errorStyle = Clique.ink().red().bold();
+        Ink accentStyle = Clique.ink().cyan().bold();
+        Ink successStyle = Clique.ink().green().bold();
+
+        Path validJar;
+        Path resolvedOutput;
+        try {
+            validJar = PathValidatorUtils.validateAndResolveJar(jarFile);
+            resolvedOutput = PathValidatorUtils.resolveAndValidateOutput(validJar, outputFile);
+        } catch (IllegalArgumentException e) {
+            System.err.println(errorStyle.on("Ошибка: ") + e.getMessage());
+            return ExitCode.USAGE;
+        }
+
+        if (compare) {
+            System.out.println(accentStyle.on(">>> ") + "Сравнение ASM и Class-File API для "
+                    + PathValidatorUtils.toDisplayPath(validJar) + "...");
+            // var cmpResult = runComparison(jarFile, resolvedOutput);
+            if (!quiet) {
+                //printComparisonReport(1420, 85, 62, true);
+            }
+        } else {
+            System.out.println(accentStyle.on(">>> ") + "Анализ "
+                    + PathValidatorUtils.toDisplayPath(validJar) + " через API: " + api + "...");
+            // var result = runAnalysis(jarFile, api, resolvedOutput);
+            if (!quiet) {
+                //printAnalysisReport(api, 1420, 8450, 85);
+            }
+        }
+
+        System.out.println("\n" + successStyle.on("Отчёт сохранён в: ")
+                + PathValidatorUtils.toDisplayPath(resolvedOutput));
+
+        return ExitCode.OK;
+    }
+
+    static void main(String[] args) {
+        int exitCode = new CommandLine(new AnalyzerCli())
+                .setCaseInsensitiveEnumValuesAllowed(true)
+                .execute(args);
+        System.exit(exitCode);
+    }
+}

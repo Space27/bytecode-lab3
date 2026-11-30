@@ -1,5 +1,6 @@
 plugins {
     application
+    id("io.freefair.lombok") version "9.8.3"
 }
 
 group = "org.example"
@@ -9,6 +10,10 @@ java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
     }
+}
+
+application {
+    mainClass = "org.example.AnalyzerCli"
 }
 
 repositories {
@@ -23,10 +28,14 @@ dependencies {
     implementation("org.ow2.asm:asm-analysis:$asmVersion")
     implementation("org.ow2.asm:asm-util:$asmVersion")
 
+    implementation("tools.jackson.core:jackson-databind:3.3.0")
+
     implementation("info.picocli:picocli:4.7.7")
+    implementation("io.github.kusoroadeolu:clique-core:4.1.0")
 
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
+    testImplementation("org.assertj:assertj-core:3.27.7")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -34,6 +43,11 @@ tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
 }
 
+tasks.withType<JavaExec>().configureEach {
+    jvmArgs("-Dfile.encoding=UTF-8", "-Dsun.stdout.encoding=UTF-8", "-Dsun.stderr.encoding=UTF-8")
+}
+
 tasks.test {
     useJUnitPlatform()
+    jvmArgs("-Dfile.encoding=UTF-8", "-Dsun.stdout.encoding=UTF-8", "-Dsun.stderr.encoding=UTF-8")
 }
