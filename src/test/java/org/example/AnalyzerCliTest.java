@@ -33,9 +33,7 @@ class AnalyzerCliTest {
             System.setOut(psOut);
             System.setErr(psErr);
 
-            CommandLine cmd = new CommandLine(new AnalyzerCli())
-                    .setCaseInsensitiveEnumValuesAllowed(true);
-            // Не вызываем cmd.setOut/setErr — Picocli сам возьмет подмененные System.out и System.err
+            CommandLine cmd = new CommandLine(new AnalyzerCli()).setCaseInsensitiveEnumValuesAllowed(true);
 
             int exitCode = cmd.execute(args);
             return new ExecutionResult(

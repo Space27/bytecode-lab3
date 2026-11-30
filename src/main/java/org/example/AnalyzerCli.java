@@ -16,7 +16,8 @@ import java.util.concurrent.Callable;
         name = "analyzer",
         version = "analyzer 1.0.0",
         description = "Анализирует байт-код внутри JAR-архива с помощью ASM или Class-File API.",
-        sortOptions = false
+        sortOptions = false,
+        subcommands = {picocli.AutoComplete.GenerateCompletion.class}
 )
 public class AnalyzerCli implements Callable<Integer> {
 
