@@ -1,6 +1,7 @@
 plugins {
     application
     id("io.freefair.lombok") version "9.8.3"
+    id("com.gradleup.shadow") version "9.6.1"
 }
 
 group = "org.example"
@@ -29,7 +30,6 @@ dependencies {
     implementation("org.ow2.asm:asm-util:$asmVersion")
 
     implementation("tools.jackson.core:jackson-databind:3.3.0")
-
     implementation("info.picocli:picocli:4.7.7")
     implementation("io.github.kusoroadeolu:clique-core:4.1.0")
 
@@ -47,21 +47,48 @@ tasks.withType<JavaExec>().configureEach {
     jvmArgs("-Dfile.encoding=UTF-8", "-Dsun.stdout.encoding=UTF-8", "-Dsun.stderr.encoding=UTF-8")
 }
 
-tasks.register<Jar>("fatJar") {
-    archiveClassifier.set("all")
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+tasks.shadowJar {
+    archiveBaseName.set("analyzer")
+    archiveClassifier.set("")
     manifest {
         attributes["Main-Class"] = application.mainClass.get()
     }
-    from(sourceSets.main.get().output) {
-        exclude("*.jar", "*-report.json", "*.kt")
-    }
-    from(configurations.runtimeClasspath.get().map { if (it.isDirectory) it else zipTree(it) }) {
-        exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "module-info.class")
+    exclude("org/example/coverage/**", "*.jar", "*.kt")
+    mergeServiceFiles()
+    filesMatching("META-INF/services/**") {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
     }
 }
 
+val agentJar = tasks.register<Jar>("agentJar") {
+    archiveBaseName.set("coverage-agent")
+    archiveClassifier.set("")
+    manifest {
+        attributes["Premain-Class"] = "org.example.coverage.CoverageAgent"
+    }
+    from(sourceSets.main.map { it.output }) {
+        include("org/example/coverage/**")
+    }
+}
+
+tasks.assemble {
+    dependsOn(agentJar)
+}
+
 tasks.test {
+    dependsOn(agentJar)
     useJUnitPlatform()
+
+    val agentArchive = agentJar.flatMap { it.archiveFile }
+    val reportFile = layout.buildDirectory.file("reports/coverage/test-coverage.json")
+    jvmArgumentProviders.add(CommandLineArgumentProvider {
+        val agentPath = agentArchive.get().asFile.absolutePath
+        val outPath = reportFile.get().asFile.absolutePath
+        listOf(
+            "-Dcoverage.agent.jar=$agentPath",
+            "-javaagent:$agentPath=includes=org.example,output=$outPath"
+        )
+    })
+
     jvmArgs("-Dfile.encoding=UTF-8", "-Dsun.stdout.encoding=UTF-8", "-Dsun.stderr.encoding=UTF-8")
 }

@@ -105,6 +105,16 @@ public class ConsoleReportWriter {
         System.out.println();
         System.out.println(headerStyle.on("Классы по пакетам:"));
 
+        Map<String, Integer> maxLenByPkg = new HashMap<>();
+        for (ClassMetrics cm : classes) {
+            String fullName = cm.className();
+            int lastDot = fullName.lastIndexOf('.');
+            String pkg = lastDot < 0 ? "" : fullName.substring(0, lastDot);
+            int simpleLen = fullName.length() - lastDot - 1;
+
+            maxLenByPkg.merge(pkg, simpleLen, Math::max);
+        }
+
         Tree root = Clique.tree(labelStyle.on(jarName));
         Map<String, Tree> nodesByPath = new HashMap<>();
         nodesByPath.put("", root);
@@ -116,7 +126,7 @@ public class ConsoleReportWriter {
             String simpleName = lastDot < 0 ? fullName : fullName.substring(lastDot + 1);
 
             Tree parentNode = getOrCreatePackageNode(root, nodesByPath, pkg);
-            parentNode.add(formatClassSummary(simpleName, cm));
+            parentNode.add(formatClassSummary(simpleName, maxLenByPkg.get(pkg), cm));
         }
 
         root.render();
@@ -141,10 +151,12 @@ public class ConsoleReportWriter {
         return created;
     }
 
-    private static String formatClassSummary(String simpleName, ClassMetrics cm) {
-        return "%-10s (глубина=%d, поля=%d, переопределения=%d, ABC=%d/%d/%d=%.2f)".formatted(simpleName,
-                cm.inheritanceDepth(), cm.declaredFieldsCount(), cm.overriddenMethodsCount(),
-                cm.abc().assignments(), cm.abc().branches(), cm.abc().conditions(), cm.abc().abc());
+    private static String formatClassSummary(String simpleName, int padWidth, ClassMetrics cm) {
+        String format = "%-" + padWidth + "s (глубина=%d, поля=%d, переопределения=%d, ABC=%d/%d/%d=%.2f)";
+        return format.formatted(simpleName,
+                cm.inheritanceDepth(), cm.declaredFieldsCount(), cm.overriddenMethodsCount(), cm.abc().assignments(),
+                cm.abc().branches(), cm.abc().conditions(), cm.abc().abc()
+        );
     }
 
     private static String formatDouble(double value) {

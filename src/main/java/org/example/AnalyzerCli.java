@@ -11,6 +11,8 @@ import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 
 import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.concurrent.Callable;
@@ -19,8 +21,7 @@ import java.util.concurrent.Callable;
         name = "analyzer",
         version = "analyzer 1.0.0",
         description = "Анализирует байт-код внутри JAR-архива с помощью ASM или Class-File API.",
-        sortOptions = false,
-        subcommands = {picocli.AutoComplete.GenerateCompletion.class}
+        sortOptions = false
 )
 public class AnalyzerCli implements Callable<Integer> {
 
@@ -160,6 +161,8 @@ public class AnalyzerCli implements Callable<Integer> {
 
     static void main(String[] args) {
         int exitCode = new CommandLine(new AnalyzerCli())
+                .setOut(new PrintWriter(new OutputStreamWriter(System.out, System.out.charset()), true))
+                .setErr(new PrintWriter(new OutputStreamWriter(System.err, System.err.charset()), true))
                 .setCaseInsensitiveEnumValuesAllowed(true)
                 .execute(args);
         System.exit(exitCode);
