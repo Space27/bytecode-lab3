@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -63,5 +64,25 @@ class BytecodeParserTest {
 
         assertThat(abstractMethod.hasCode()).isFalse();
         assertThat(defaultMethod.hasCode()).isTrue();
+    }
+
+    private enum SampleEnum {
+        A, B
+    }
+
+    private record SampleRecord(int id, String name) {
+    }
+
+    @Test
+    @DisplayName("Оба парсера должны корректно разбирать enum и record классы")
+    void parsers_shouldHandleEnumAndRecordClasses() throws IOException {
+        for (Class<?> type : List.of(SampleEnum.class, SampleRecord.class)) {
+            byte[] bytes = loadClassBytes(type);
+            RawClass asmResult = new AsmBytecodeParser().parseClass(bytes);
+            RawClass classFileResult = new ClassFileBytecodeParser().parseClass(bytes);
+
+            assertThat(classFileResult).isEqualTo(asmResult);
+            assertThat(asmResult.fieldCount()).isGreaterThan(0);
+        }
     }
 }

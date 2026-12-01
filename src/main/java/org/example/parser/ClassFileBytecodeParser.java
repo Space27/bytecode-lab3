@@ -23,7 +23,8 @@ public class ClassFileBytecodeParser implements BytecodeParser {
                         case StoreInstruction _ -> ++assignments;
                         case InvokeInstruction _, InvokeDynamicInstruction _ -> ++branches;
                         case BranchInstruction branch
-                                when branch.opcode() != Opcode.GOTO && branch.opcode() != Opcode.GOTO_W -> ++conditions;
+                                when branch.opcode() != Opcode.GOTO && branch.opcode() != Opcode.GOTO_W
+                                && branch.opcode() != Opcode.JSR && branch.opcode() != Opcode.JSR_W -> ++conditions;
                         case TableSwitchInstruction _, LookupSwitchInstruction _ -> ++conditions;
                         default -> {
                         }

@@ -36,7 +36,7 @@ public class AsmBytecodeParser implements BytecodeParser {
             methods.add(new RawClass.RawMethod(
                     methodNode.name,
                     methodNode.desc,
-                    methodNode.access,
+                    methodNode.access & 0xFFFF,
                     hasCode,
                     assignments,
                     branches,
@@ -47,7 +47,7 @@ public class AsmBytecodeParser implements BytecodeParser {
                 classNode.name,
                 classNode.superName,
                 List.copyOf(classNode.interfaces),
-                classNode.access,
+                classNode.access & 0xFFFF,
                 classNode.fields.size(),
                 methods
         );

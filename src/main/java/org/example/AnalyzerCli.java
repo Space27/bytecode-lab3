@@ -2,6 +2,7 @@ package org.example;
 
 import io.github.kusoroadeolu.clique.Clique;
 import io.github.kusoroadeolu.clique.style.Ink;
+import org.example.model.JarReport;
 import org.example.util.PathValidatorUtils;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
@@ -9,7 +10,9 @@ import picocli.CommandLine.ExitCode;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 
+import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.concurrent.Callable;
 
 @Command(
@@ -76,32 +79,83 @@ public class AnalyzerCli implements Callable<Integer> {
         Path resolvedOutput;
         try {
             validJar = PathValidatorUtils.validateAndResolveJar(jarFile);
-            resolvedOutput = PathValidatorUtils.resolveAndValidateOutput(validJar, outputFile);
+            resolvedOutput = (outputFile != null)
+                    ? PathValidatorUtils.resolveAndValidateOutput(validJar, outputFile)
+                    : null;
         } catch (IllegalArgumentException e) {
             System.err.println(errorStyle.on("Ошибка: ") + e.getMessage());
             return ExitCode.USAGE;
         }
 
-        if (compare) {
-            System.out.println(accentStyle.on(">>> ") + "Сравнение ASM и Class-File API для "
-                    + PathValidatorUtils.toDisplayPath(validJar) + "...");
-            // var cmpResult = runComparison(jarFile, resolvedOutput);
-            if (!quiet) {
-                //printComparisonReport(1420, 85, 62, true);
-            }
-        } else {
-            System.out.println(accentStyle.on(">>> ") + "Анализ "
-                    + PathValidatorUtils.toDisplayPath(validJar) + " через API: " + api + "...");
-            // var result = runAnalysis(jarFile, api, resolvedOutput);
-            if (!quiet) {
-                //printAnalysisReport(api, 1420, 8450, 85);
-            }
+        if (quiet && resolvedOutput == null) {
+            System.err.println(errorStyle.on("Ошибка: сохраните отчёт или включите вывод"));
+            return ExitCode.USAGE;
         }
 
-        System.out.println("\n" + successStyle.on("Отчёт сохранён в: ")
-                + PathValidatorUtils.toDisplayPath(resolvedOutput));
+        JarAnalyzer jarAnalyzer = new JarAnalyzer();
+        JsonReportWriter jsonWriter = new JsonReportWriter();
+        ConsoleReportWriter consoleWriter = new ConsoleReportWriter();
 
-        return ExitCode.OK;
+        try {
+            JarReport primaryReport;
+
+            if (compare) {
+                System.out.println(accentStyle.on(">>> ") + "Сравнение ASM и Class-File API для "
+                        + PathValidatorUtils.toDisplayPath(validJar) + "...");
+
+                JarReport asmReport = jarAnalyzer.analyze(validJar, ReaderApi.asm);
+                long asmMillis = medianElapsedMillis(jarAnalyzer, validJar, ReaderApi.asm);
+
+                JarReport classFileReport = jarAnalyzer.analyze(validJar, ReaderApi.classfile);
+                long classFileMillis = medianElapsedMillis(jarAnalyzer, validJar, ReaderApi.classfile);
+
+                primaryReport = (api == ReaderApi.classfile) ? classFileReport : asmReport;
+
+                if (!quiet) {
+                    consoleWriter.printComparison(asmReport, asmMillis, classFileReport, classFileMillis);
+                }
+            } else {
+                System.out.println(accentStyle.on(">>> ") + "Анализ "
+                        + PathValidatorUtils.toDisplayPath(validJar) + " через API: " + api + "...");
+
+                primaryReport = jarAnalyzer.analyze(validJar, api);
+
+                if (!quiet) {
+                    consoleWriter.printSingle(primaryReport);
+                }
+            }
+
+            if (resolvedOutput != null) {
+                jsonWriter.write(primaryReport, resolvedOutput);
+                System.out.println("\n" + successStyle.on("Отчёт сохранён в: ")
+                        + PathValidatorUtils.toDisplayPath(resolvedOutput));
+            }
+
+            return ExitCode.OK;
+        } catch (IOException e) {
+            System.err.println(errorStyle.on("Ошибка ввода-вывода: ") + e.getMessage());
+            return ExitCode.SOFTWARE;
+        } catch (RuntimeException e) {
+            System.err.println(errorStyle.on("Ошибка выполнения: ") + e.getMessage());
+            return ExitCode.SOFTWARE;
+        }
+    }
+
+    private long medianElapsedMillis(JarAnalyzer jarAnalyzer, Path jarPath, ReaderApi readerApi) throws IOException {
+        long[] durationsNanos = new long[5];
+        for (int i = 0; i < durationsNanos.length; ++i) {
+            long start = System.nanoTime();
+            jarAnalyzer.analyze(jarPath, readerApi);
+            durationsNanos[i] = System.nanoTime() - start;
+        }
+
+        Arrays.sort(durationsNanos);
+        int mid = durationsNanos.length / 2;
+        long medianNanos = (durationsNanos.length % 2 == 0)
+                ? (durationsNanos[mid - 1] + durationsNanos[mid]) / 2L
+                : durationsNanos[mid];
+
+        return medianNanos / 1_000_000L;
     }
 
     static void main(String[] args) {

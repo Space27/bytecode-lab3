@@ -16,7 +16,6 @@ public record ProjectMetrics(
             return new ProjectMetrics(0, 0, 0.0, 0.0, 0.0, AbcMetrics.of(0, 0, 0));
         }
 
-        int count = classes.size();
         int maxDepth = classes.stream()
                 .mapToInt(ClassMetrics::inheritanceDepth)
                 .max()
@@ -39,7 +38,7 @@ public record ProjectMetrics(
         int totalC = classes.stream().mapToInt(c -> c.abc().conditions()).sum();
 
         return new ProjectMetrics(
-                count,
+                classes.size(),
                 maxDepth,
                 avgDepth,
                 avgOverridden,

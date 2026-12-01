@@ -110,3 +110,58 @@
 - [Java Virtual Machine Specification](https://docs.oracle.com/javase/specs/jvms/se25/html/index.html)
 - [Class-File API — документация JDK](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/classfile/package-summary.html)
 - [JEP 484 — Class-File API](https://openjdk.org/jeps/484)
+
+---
+
+## Реализация
+
+### Запуск CLI
+
+Через Gradle:
+
+```bash
+./gradlew run --args="<file.jar> <флаги>"
+```
+
+Через исполняемый jar:
+
+```bash
+./gradlew fatJar
+
+java -jar build\libs\bytecode-lab3-1.0-all.jar <file.jar> <флаги>
+```
+
+### Возможности и опции CLI
+
+| Опция                          | Описание                                                  |
+|--------------------------------|-----------------------------------------------------------|
+| `<file.jar>`                   | Обязательный путь к анализируемому `.jar`-файлу           |
+| `-a, --api <asm\|classfile>`   | Выбор анализатора байткода (`asm`)                        |
+| `-o, --output [<report.json>]` | Создать JSON-отчёт (`<jar-name>-report.json` рядом с JAR) |
+| `-c, --compare`                | Запуск сравнения скорости и эквивалентности API           |
+| `-q, --quiet`                  | Не выводить таблицы и дерево пакетов в консоль            |
+| `-h, --help`                   | Показать справку                                          |
+
+### Структура JSON-отчёта
+
+Примеры лежат в [/reports](/reports)  
+Отчёт содержит:
+
+- `jarFile` – имя проанализированного JAR-файла
+- `analyzerApi` – использованный API (`asm` или `classfile`)
+- `project` – агрегированные метрики проекта (`analyzedClassesCount`, `maxInheritanceDepth`, `avgInheritanceDepth`,
+  `avgOverriddenMethods`, `avgDeclaredFields`, `projectAbc`)
+- `classes` – отсортированный список метрик по каждому обычному классу (включая `abstract`, `enum`, `record`)
+
+### Сравнение ASM и Class-File API
+
+В целом визуально и эффективно API схожи. Главное отличие состоит в современности Class-File API и сопутствующих
+архитектурных решениях, дающих больше читаемости и безопасности написанному коду. Также ASM добавляет чуть больше
+информации в поле access (занимает старшие биты служебной информацией).  
+По замерам времени API +- схожи (разница на уровне погрешности).
+
+| Критерий         | ASM                                                                | Class-File API                                                                             |
+|------------------|--------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| Зависимости      | Требует `org.ow2.asm:asm*`                                         | Встроен в стандартную библиотеку JDK                                                       |
+| Модель разбора   | Tree API (`ClassNode`/`MethodNode`) с проверкой числовых `Opcodes` | Иммутабельная модель (`ClassModel`/`MethodModel`) + pattern matching по sealed реализациям |
+| Типобезопасность | Работа с диапазонами enum или конкретными кодами                   | Более декларативный код за счёт sealed pattern matching                                    |

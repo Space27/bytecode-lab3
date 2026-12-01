@@ -1,9 +1,11 @@
 package org.example;
 
+import org.example.model.JarReport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import picocli.CommandLine;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
@@ -126,7 +128,18 @@ class AnalyzerCliTest {
     }
 
     @Test
-    @DisplayName("Флаг -o с явным путем должен принимать пользовательский путь отчета")
+    @DisplayName("Запуск без флага -o не должен создавать JSON-файл")
+    void withoutOutputOption_shouldNotCreateJsonFile(@TempDir Path tempDir) throws Exception {
+        Path fakeJar = createEmptyJar(tempDir.resolve("sample.jar"));
+
+        ExecutionResult res = executeCli(fakeJar.toString());
+
+        assertThat(res.exitCode()).isEqualTo(CommandLine.ExitCode.OK);
+        assertThat(tempDir.resolve("sample-report.json")).doesNotExist();
+    }
+
+    @Test
+    @DisplayName("Флаг -o с явным путем должен сохранять валидный JSON-отчет по указанному пути")
     void outputOptionWithExplicitPath_shouldSucceed(@TempDir Path tempDir) throws Exception {
         Path fakeJar = createEmptyJar(tempDir.resolve("sample.jar"));
         Path customReport = tempDir.resolve("custom-out.json");
@@ -134,15 +147,38 @@ class AnalyzerCliTest {
         ExecutionResult res = executeCli(fakeJar.toString(), "-o", customReport.toString());
 
         assertThat(res.exitCode()).isEqualTo(CommandLine.ExitCode.OK);
+        assertThat(customReport).exists().isRegularFile();
+
+        JarReport parsed = JsonMapper.builder().build().readValue(customReport.toFile(), JarReport.class);
+        assertThat(parsed.jarFile()).isEqualTo("sample.jar");
+        assertThat(parsed.project().analyzedClassesCount()).isZero();
     }
 
     @Test
-    @DisplayName("Флаг -o без аргумента (fallbackValue) должен работать после позиционного параметра")
+    @DisplayName("Флаг -o без аргумента (fallbackValue) должен создавать <jar-name>-report.json")
     void outputOptionWithoutArg_shouldUseDefaultName(@TempDir Path tempDir) throws Exception {
         Path fakeJar = createEmptyJar(tempDir.resolve("sample.jar"));
 
         ExecutionResult res = executeCli(fakeJar.toString(), "-o");
 
         assertThat(res.exitCode()).isEqualTo(CommandLine.ExitCode.OK);
+        Path defaultReport = tempDir.resolve("sample-report.json");
+        assertThat(defaultReport).exists().isRegularFile();
+
+        JarReport parsed = JsonMapper.builder().build().readValue(defaultReport.toFile(), JarReport.class);
+        assertThat(parsed.jarFile()).isEqualTo("sample.jar");
+    }
+
+    @Test
+    @DisplayName("Флаг --quiet не должен печатать таблицу отчета, но должен сохранять JSON")
+    void quietFlag_shouldSuppressReportTableAndSaveJson(@TempDir Path tempDir) throws Exception {
+        Path fakeJar = createEmptyJar(tempDir.resolve("sample.jar"));
+        Path reportPath = tempDir.resolve("quiet-report.json");
+
+        ExecutionResult res = executeCli(fakeJar.toString(), "-q", "-o", reportPath.toString());
+
+        assertThat(res.exitCode()).isEqualTo(CommandLine.ExitCode.OK);
+        assertThat(res.out()).doesNotContain("Проанализировано классов");
+        assertThat(reportPath).exists().isRegularFile();
     }
 }

@@ -15,6 +15,10 @@ public class MetricsCalculator {
         List<ClassMetrics> result = new ArrayList<>(rawClasses.size());
 
         for (RawClass rc : rawClasses) {
+            if ((rc.access() & ClassFile.ACC_INTERFACE) != 0) {
+                continue;
+            }
+
             int depth = inheritanceDepth(rc.name(), byName, depthCache, new ArrayList<>());
             int overrides = countOverriddenMethods(rc, byName);
 
@@ -27,8 +31,8 @@ public class MetricsCalculator {
 
             result.add(new ClassMetrics(
                     rc.name().replace('/', '.'),
-                    rc.superName(),
-                    rc.interfaces(),
+                    rc.superName() != null ? rc.superName().replace('/', '.') : null,
+                    rc.interfaces().stream().map(i -> i.replace('/', '.')).toList(),
                     depth,
                     rc.fieldCount(),
                     overrides,
@@ -85,8 +89,9 @@ public class MetricsCalculator {
             if (isExcludedFromOverrideCount(method)) {
                 continue;
             }
+            String paramDesc = paramDescriptor(method.desc());
             for (RawClass ancestor : ancestors) {
-                if (isOverridable(ancestor, rc, method.name(), method.desc())) {
+                if (isOverridable(ancestor, rc, method.name(), paramDesc)) {
                     count++;
                     break;
                 }
@@ -101,18 +106,24 @@ public class MetricsCalculator {
                 & (ClassFile.ACC_STATIC | ClassFile.ACC_PRIVATE | ClassFile.ACC_SYNTHETIC | ClassFile.ACC_BRIDGE)) != 0;
     }
 
-    private static boolean isOverridable(RawClass ancestor, RawClass child, String name, String desc) {
+    private static boolean isOverridable(RawClass ancestor, RawClass child, String name, String paramDesc) {
         for (RawClass.RawMethod m : ancestor.methods()) {
-            if (!m.name().equals(name) || !m.desc().equals(desc)) {
+            if (!m.name().equals(name) || !paramDescriptor(m.desc()).equals(paramDesc) ||
+                    (m.access() & (ClassFile.ACC_STATIC | ClassFile.ACC_PRIVATE | ClassFile.ACC_FINAL
+                            | ClassFile.ACC_SYNTHETIC | ClassFile.ACC_BRIDGE)) != 0) {
                 continue;
             }
-            if ((m.access() & (ClassFile.ACC_STATIC | ClassFile.ACC_PRIVATE)) != 0) {
-                return false;
-            }
             boolean packagePrivate = (m.access() & (ClassFile.ACC_PUBLIC | ClassFile.ACC_PROTECTED)) == 0;
-            return !packagePrivate || packageOf(ancestor.name()).equals(packageOf(child.name()));
+            if (!packagePrivate || packageOf(ancestor.name()).equals(packageOf(child.name()))) {
+                return true;
+            }
         }
         return false;
+    }
+
+    private static String paramDescriptor(String methodDesc) {
+        int end = methodDesc.indexOf(')');
+        return end < 0 ? methodDesc : methodDesc.substring(0, end + 1);
     }
 
     private List<RawClass> collectAncestors(RawClass start, Map<String, RawClass> byName) {
