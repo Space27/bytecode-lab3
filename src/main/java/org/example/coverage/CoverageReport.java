@@ -60,4 +60,3 @@ public record CoverageReport(
                 .replace("\"", "\\\"");
     }
 }
-
