@@ -1,0 +1,214 @@
+{
+  "lines" : 686,
+  "covered" : 582,
+  "percent" : 84.8,
+  "classes" : [ {
+    "name" : "org.example.AnalyzerCli",
+    "source" : "AnalyzerCli.java",
+    "lines" : 62,
+    "covered" : 48,
+    "percent" : 77.4,
+    "coveredLines" : [ 18, 24, 73, 74, 75, 80, 81, 82, 83, 84, 85, 86, 87, 89, 94, 95, 96, 101, 102, 103, 105, 106, 108, 109, 111, 113, 114, 116, 117, 118, 120, 122, 123, 127, 128, 129, 130, 133, 144, 145, 146, 147, 148, 151, 152, 153, 155, 157 ],
+    "missedLines" : [ 90, 91, 134, 135, 136, 137, 138, 139, 154, 161, 162, 163, 164, 165 ]
+  }, {
+    "name" : "org.example.AnalyzerCli$ReaderApi",
+    "source" : "AnalyzerCli.java",
+    "lines" : 2,
+    "covered" : 2,
+    "percent" : 100.0,
+    "coveredLines" : [ 26, 27 ],
+    "missedLines" : [ ]
+  }, {
+    "name" : "org.example.AnalyzerCliTest",
+    "source" : "AnalyzerCliTest.java",
+    "lines" : 83,
+    "covered" : 82,
+    "percent" : 98.8,
+    "coveredLines" : [ 20, 26, 27, 29, 30, 32, 33, 35, 36, 38, 40, 41, 43, 44, 46, 47, 48, 53, 54, 55, 62, 64, 65, 66, 67, 68, 69, 70, 71, 76, 78, 79, 80, 85, 87, 88, 89, 94, 96, 97, 98, 103, 105, 107, 108, 113, 115, 117, 118, 123, 125, 127, 128, 133, 135, 137, 138, 139, 144, 145, 147, 149, 150, 152, 153, 154, 155, 160, 162, 164, 165, 166, 168, 169, 170, 175, 176, 178, 180, 181, 182, 183 ],
+    "missedLines" : [ 49 ]
+  }, {
+    "name" : "org.example.AnalyzerCliTest$ExecutionResult",
+    "source" : "AnalyzerCliTest.java",
+    "lines" : 1,
+    "covered" : 1,
+    "percent" : 100.0,
+    "coveredLines" : [ 22 ],
+    "missedLines" : [ ]
+  }, {
+    "name" : "org.example.ConsoleReportWriter",
+    "source" : "ConsoleReportWriter.java",
+    "lines" : 97,
+    "covered" : 34,
+    "percent" : 35.1,
+    "coveredLines" : [ 17, 19, 20, 21, 22, 25, 26, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38, 39, 40, 42, 44, 45, 53, 54, 56, 57, 59, 60, 73, 74, 75, 101, 102, 163 ],
+    "missedLines" : [ 62, 63, 64, 65, 66, 68, 69, 78, 79, 80, 81, 83, 84, 85, 86, 87, 88, 89, 91, 93, 94, 95, 97, 98, 105, 106, 108, 109, 110, 111, 112, 113, 115, 116, 118, 119, 120, 122, 123, 124, 125, 126, 128, 129, 130, 132, 133, 136, 137, 139, 140, 141, 144, 145, 146, 148, 149, 150, 151, 155, 156, 157, 158 ]
+  }, {
+    "name" : "org.example.JarAnalyzer",
+    "source" : "JarAnalyzer.java",
+    "lines" : 9,
+    "covered" : 9,
+    "percent" : 100.0,
+    "coveredLines" : [ 15, 22, 23, 24, 25, 28, 29, 30, 31 ],
+    "missedLines" : [ ]
+  }, {
+    "name" : "org.example.JarAnalyzerIntegrationTest",
+    "source" : "JarAnalyzerIntegrationTest.java",
+    "lines" : 19,
+    "covered" : 19,
+    "percent" : 100.0,
+    "coveredLines" : [ 17, 19, 29, 31, 32, 34, 35, 36, 37, 42, 44, 45, 46, 47, 49, 50, 52, 54, 55 ],
+    "missedLines" : [ ]
+  }, {
+    "name" : "org.example.JsonReportWriter",
+    "source" : "JsonReportWriter.java",
+    "lines" : 10,
+    "covered" : 10,
+    "percent" : 100.0,
+    "coveredLines" : [ 15, 16, 17, 18, 19, 22, 23, 24, 26, 27 ],
+    "missedLines" : [ ]
+  }, {
+    "name" : "org.example.model.AbcMetrics",
+    "source" : "AbcMetrics.java",
+    "lines" : 3,
+    "covered" : 3,
+    "percent" : 100.0,
+    "coveredLines" : [ 3, 11, 16 ],
+    "missedLines" : [ ]
+  }, {
+    "name" : "org.example.model.ClassMetrics",
+    "source" : "ClassMetrics.java",
+    "lines" : 1,
+    "covered" : 1,
+    "percent" : 100.0,
+    "coveredLines" : [ 5 ],
+    "missedLines" : [ ]
+  }, {
+    "name" : "org.example.model.JarReport",
+    "source" : "JarReport.java",
+    "lines" : 4,
+    "covered" : 4,
+    "percent" : 100.0,
+    "coveredLines" : [ 5, 13, 14, 15 ],
+    "missedLines" : [ ]
+  }, {
+    "name" : "org.example.model.MetricsCalculator",
+    "source" : "MetricsCalculator.java",
+    "lines" : 91,
+    "covered" : 91,
+    "percent" : 100.0,
+    "coveredLines" : [ 8, 11, 12, 14, 15, 17, 18, 19, 22, 23, 25, 26, 27, 28, 29, 30, 32, 33, 34, 35, 37, 39, 41, 43, 44, 51, 52, 53, 56, 58, 59, 60, 62, 65, 67, 68, 70, 71, 72, 75, 76, 78, 82, 83, 84, 87, 88, 89, 90, 92, 93, 94, 95, 96, 98, 99, 100, 104, 105, 110, 111, 112, 114, 116, 117, 118, 120, 121, 125, 126, 130, 131, 132, 134, 135, 137, 139, 140, 141, 142, 144, 145, 146, 148, 149, 150, 152, 153, 155, 159, 160 ],
+    "missedLines" : [ ]
+  }, {
+    "name" : "org.example.model.MetricsCalculatorTest",
+    "source" : "MetricsCalculatorTest.java",
+    "lines" : 81,
+    "covered" : 81,
+    "percent" : 100.0,
+    "coveredLines" : [ 14, 19, 22, 25, 34, 37, 40, 52, 55, 58, 64, 67, 70, 73, 74, 76, 77, 78, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 91, 92, 93, 94, 99, 102, 105, 111, 114, 117, 124, 127, 130, 133, 136, 139, 142, 143, 145, 146, 147, 149, 150, 151, 156, 157, 159, 160, 162, 163, 164, 165, 166, 171, 172, 173, 175, 176, 178, 179, 180, 181, 182, 187, 188, 189, 191, 192, 194, 195, 196, 197, 198 ],
+    "missedLines" : [ ]
+  }, {
+    "name" : "org.example.model.ProjectMetrics",
+    "source" : "ProjectMetrics.java",
+    "lines" : 25,
+    "covered" : 25,
+    "percent" : 100.0,
+    "coveredLines" : [ 5, 15, 16, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36, 37, 38, 40, 41, 46 ],
+    "missedLines" : [ ]
+  }, {
+    "name" : "org.example.parser.AsmBytecodeParser",
+    "source" : "AsmBytecodeParser.java",
+    "lines" : 22,
+    "covered" : 22,
+    "percent" : 100.0,
+    "coveredLines" : [ 12, 16, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 33, 36, 45, 46, 49, 51 ],
+    "missedLines" : [ ]
+  }, {
+    "name" : "org.example.parser.BytecodeParserTest",
+    "source" : "BytecodeParserTest.java",
+    "lines" : 37,
+    "covered" : 37,
+    "percent" : 100.0,
+    "coveredLines" : [ 13, 25, 26, 27, 28, 29, 35, 37, 38, 40, 41, 42, 43, 44, 49, 51, 52, 54, 56, 57, 58, 59, 60, 61, 62, 63, 65, 66, 67, 79, 80, 81, 82, 84, 85, 86, 87 ],
+    "missedLines" : [ ]
+  }, {
+    "name" : "org.example.parser.BytecodeParserTest$SampleContract",
+    "source" : "BytecodeParserTest.java",
+    "lines" : 1,
+    "covered" : 0,
+    "percent" : 0.0,
+    "coveredLines" : [ ],
+    "missedLines" : [ 20 ]
+  }, {
+    "name" : "org.example.parser.BytecodeParserTest$SampleEnum",
+    "source" : "BytecodeParserTest.java",
+    "lines" : 2,
+    "covered" : 0,
+    "percent" : 0.0,
+    "coveredLines" : [ ],
+    "missedLines" : [ 69, 70 ]
+  }, {
+    "name" : "org.example.parser.BytecodeParserTest$SampleRecord",
+    "source" : "BytecodeParserTest.java",
+    "lines" : 1,
+    "covered" : 0,
+    "percent" : 0.0,
+    "coveredLines" : [ ],
+    "missedLines" : [ 73 ]
+  }, {
+    "name" : "org.example.parser.ClassFileBytecodeParser",
+    "source" : "ClassFileBytecodeParser.java",
+    "lines" : 28,
+    "covered" : 28,
+    "percent" : 100.0,
+    "coveredLines" : [ 9, 13, 15, 16, 17, 18, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 32, 34, 35, 36, 37, 43, 44, 45, 46, 47, 48, 49 ],
+    "missedLines" : [ ]
+  }, {
+    "name" : "org.example.parser.JarParser",
+    "source" : "JarParser.java",
+    "lines" : 21,
+    "covered" : 21,
+    "percent" : 100.0,
+    "coveredLines" : [ 12, 15, 16, 17, 21, 22, 24, 25, 26, 27, 29, 30, 31, 32, 34, 38, 39, 40, 41, 43, 44 ],
+    "missedLines" : [ ]
+  }, {
+    "name" : "org.example.parser.JarParserTest",
+    "source" : "JarParserTest.java",
+    "lines" : 32,
+    "covered" : 32,
+    "percent" : 100.0,
+    "coveredLines" : [ 20, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39, 41, 42, 43, 44, 47, 49, 50, 51, 53, 54, 55, 56, 57, 58, 59, 62, 63, 64, 66, 67 ],
+    "missedLines" : [ ]
+  }, {
+    "name" : "org.example.parser.RawClass",
+    "source" : "RawClass.java",
+    "lines" : 1,
+    "covered" : 1,
+    "percent" : 100.0,
+    "coveredLines" : [ 5 ],
+    "missedLines" : [ ]
+  }, {
+    "name" : "org.example.parser.RawClass$RawMethod",
+    "source" : "RawClass.java",
+    "lines" : 1,
+    "covered" : 1,
+    "percent" : 100.0,
+    "coveredLines" : [ 14 ],
+    "missedLines" : [ ]
+  }, {
+    "name" : "org.example.sample.CoverageSampleTarget",
+    "source" : "CoverageSampleTarget.java",
+    "lines" : 9,
+    "covered" : 0,
+    "percent" : 0.0,
+    "coveredLines" : [ ],
+    "missedLines" : [ 3, 10, 11, 12, 15, 16, 18, 23, 24 ]
+  }, {
+    "name" : "org.example.util.PathValidatorUtils",
+    "source" : "PathValidatorUtils.java",
+    "lines" : 43,
+    "covered" : 30,
+    "percent" : 69.8,
+    "coveredLines" : [ 15, 18, 20, 21, 22, 24, 28, 29, 30, 38, 39, 40, 41, 44, 45, 46, 47, 48, 49, 54, 56, 60, 61, 64, 65, 67, 72, 76, 77, 78 ],
+    "missedLines" : [ 12, 16, 23, 25, 31, 32, 33, 50, 55, 57, 62, 66, 68 ]
+  } ]
+}
